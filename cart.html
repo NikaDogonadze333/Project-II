@@ -2,77 +2,131 @@
 <html lang="ka">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>კალათა - FashionHub</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .cart-container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .cart-item {
+            display: flex; align-items: center; background: white; 
+            padding: 15px; border-radius: 18px; margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .cart-item img { width: 80px; height: 80px; object-fit: contain; border-radius: 12px; }
+        .cart-item-info { flex: 1; margin: 0 20px; }
+        .cart-item-info h4 { font-size: 15px; margin-bottom: 5px; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { 
+            width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e2e8f0;
+            background: white; cursor: pointer; font-weight: bold;
+        }
+        .remove-btn { color: #e11d48; cursor: pointer; margin-left: 15px; font-size: 18px; }
+        .total-section { 
+            background: white; padding: 25px; border-radius: 20px; 
+            margin-top: 30px; text-align: right; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        
+        @media (max-width: 600px) {
+            .cart-item { flex-direction: column; text-align: center; }
+            .cart-item-info { margin: 15px 0; }
+            .qty-controls { justify-content: center; }
+            .remove-btn { margin-top: 15px; margin-left: 0; }
+        }
+    </style>
 </head>
 <body>
     <header class="navbar">
         <div class="logo" onclick="location.href='index.html'">FASHION<span>HUB</span></div>
+        <div class="header-btns">
+            <button class="auth-btn" onclick="location.href='index.html'">მთავარი</button>
+        </div>
     </header>
 
-    <div class="main-content" style="display:block; max-width:900px; margin:0 auto;">
-        <h2 style="margin-bottom:30px;">თქვენი კალათა</h2>
+    <div class="cart-container">
+        <h2 style="margin-bottom: 25px; font-weight: 900;">შენი კალათა</h2>
         <div id="cartList"></div>
         
-        <div id="cartFooter" style="background:#fff; padding:25px; border-radius:15px; margin-top:20px; display:none; justify-content:space-between; align-items:center;">
-            <h3>სულ გადასახდელი: <span id="finalPrice" style="color:#ff4757;">0</span> ₾</h3>
-            <button class="add-btn" style="width:200px;" onclick="alert('მადლობა შენაძენისთვის!')">ყიდვა</button>
+        <div class="total-section" id="totalSection" style="display: none;">
+            <h3 style="color: #64748b; font-size: 16px;">სულ გადასახდელი:</h3>
+            <div id="totalPrice" style="font-size: 32px; font-weight: 900; color: #0f172a; margin: 10px 0;">0.00 ₾</div>
+            <button class="add-btn" style="width: 100%; margin: 10px 0 0 0;" onclick="checkout()">შეკვეთის გაფორმება</button>
+        </div>
+        
+        <div id="emptyMsg" style="text-align: center; padding: 50px 0; display: none;">
+            <i class="fas fa-shopping-bag" style="font-size: 50px; color: #e2e8f0; margin-bottom: 20px;"></i>
+            <p style="color: #64748b;">კალათა ცარიელია</p>
+            <button class="add-btn" onclick="location.href='index.html'" style="width: auto; padding: 12px 30px; margin-top: 20px;">დაიწყე შოპინგი</button>
         </div>
     </div>
 
     <script>
-        function renderCart() {
-            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-            const list = document.getElementById('cartList');
-            const footer = document.getElementById('cartFooter');
-            let total = 0;
+        function loadCart() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const cartList = document.getElementById('cartList');
+            const totalSection = document.getElementById('totalSection');
+            const emptyMsg = document.getElementById('emptyMsg');
 
-            if(cart.length === 0) {
-                list.innerHTML = "<h3>კალათა ცარიელია 🛒</h3>";
-                footer.style.display = 'none';
+            if (cart.length === 0) {
+                cartList.innerHTML = '';
+                totalSection.style.display = 'none';
+                emptyMsg.style.display = 'block';
                 return;
             }
 
-            footer.style.display = 'flex';
-            list.innerHTML = cart.map((item, index) => {
+            emptyMsg.style.display = 'none';
+            totalSection.style.display = 'block';
+            
+            let total = 0;
+            cartList.innerHTML = cart.map((item, index) => {
                 total += item.price * item.qty;
                 return `
-                    <div class="cart-item" style="display:flex; align-items:center; gap:20px; background:#fff; padding:20px; border-radius:15px; margin-bottom:15px;">
-                        <img src="${item.img}" style="width:80px; height:80px; object-fit:contain;">
-                        <div style="flex:1;">
-                            <h4 style="font-size:16px;">${item.title}</h4>
-                            <p style="color:#ff4757; font-weight:bold;">${item.price} ₾</p>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:15px; background:#f4f4f4; padding:5px 15px; border-radius:20px;">
-                            <button onclick="updateQty(${index}, -1)" style="border:none; cursor:pointer;">-</button>
-                            <span style="font-weight:bold;">${item.qty}</span>
-                            <button onclick="updateQty(${index}, 1)" style="border:none; cursor:pointer;">+</button>
-                        </div>
-                        <button onclick="removeItem(${index})" style="background:none; border:none; color:#888; cursor:pointer; font-size:18px;"><i class="fas fa-trash"></i></button>
+                <div class="cart-item">
+                    <img src="${item.img}">
+                    <div class="cart-item-info">
+                        <h4>${item.title}</h4>
+                        <p style="font-weight: 800;">${item.price} ₾</p>
                     </div>
-                `;
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                    </div>
+                    <i class="fas fa-trash remove-btn" onclick="removeItem(${index})"></i>
+                </div>`;
             }).join('');
-            
-            document.getElementById('finalPrice').innerText = total.toFixed(2);
+
+            document.getElementById('totalPrice').innerText = total.toFixed(2) + " ₾";
         }
 
         function updateQty(index, change) {
-            let cart = JSON.parse(localStorage.getItem('cart'));
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
             cart[index].qty += change;
-            if(cart[index].qty < 1) cart.splice(index, 1);
+            if (cart[index].qty < 1) cart[index].qty = 1;
             localStorage.setItem('cart', JSON.stringify(cart));
-            renderCart();
+            loadCart();
         }
 
         function removeItem(index) {
-            let cart = JSON.parse(localStorage.getItem('cart'));
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
             cart.splice(index, 1);
             localStorage.setItem('cart', JSON.stringify(cart));
-            renderCart();
+            loadCart();
         }
 
-        renderCart();
+        function checkout() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                alert("გთხოვთ გაიაროთ ავტორიზაცია შეკვეთისთვის!");
+                location.href = 'auth.html';
+                return;
+            }
+            alert("გილოცავთ! შეკვეთა მიღებულია. ჩვენი კურიერი მალე დაგიკავშირდებათ.");
+            localStorage.removeItem('cart');
+            location.href = 'index.html';
+        }
+
+        loadCart();
     </script>
 </body>
 </html>

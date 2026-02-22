@@ -2,106 +2,71 @@
 <html lang="ka">
 <head>
     <meta charset="UTF-8">
-    <title>ავტორიზაცია - FashionHub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ავტორიზაცია</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        .auth-container {
-            background: white; padding: 40px; border-radius: 24px;
+        .auth-card {
+            background: white; padding: 30px; border-radius: 24px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            width: 100%; max-width: 400px; text-align: center;
+            width: 90%; max-width: 400px; text-align: center;
         }
         .input-field {
-            width: 100%; padding: 14px; margin-bottom: 15px;
-            border-radius: 12px; border: 1px solid #e2e8f0;
-            outline: none; background: #f8fafc; transition: 0.3s;
+            width: 100%; padding: 14px; margin-bottom: 12px;
+            border-radius: 12px; border: 1px solid #e2e8f0; outline: none;
         }
-        .input-field:focus { border-color: #e11d48; background: #fff; }
-        .fade-in { animation: fadeIn 0.4s; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body style="display: flex; align-items: center; justify-content: center; height: 100vh; background: #f1f5f9; margin: 0;">
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f1f5f9; margin: 0;">
 
-    <div class="auth-container fade-in">
-        <h2 id="authTitle" style="margin-bottom: 25px; font-weight: 900; color: #0f172a;">შესვლა</h2>
-        
+    <div class="auth-card">
+        <h2 id="authTitle" style="margin-bottom: 20px; font-weight: 900;">შესვლა</h2>
         <form id="authForm">
-            <input type="text" id="username" class="input-field" placeholder="თქვენი სახელი" style="display: none;">
-            
+            <input type="text" id="username" class="input-field" placeholder="სახელი" style="display: none;">
             <input type="email" id="email" class="input-field" placeholder="ელ-ფოსტა" required>
             <input type="password" id="password" class="input-field" placeholder="პაროლი" required>
-            
-            <div id="errorMessage" style="color: #e11d48; font-size: 13px; margin-bottom: 15px; display: none; font-weight: 600;"></div>
-            
+            <div id="errorMessage" style="color: #e11d48; font-size: 13px; margin-bottom: 10px; display: none;"></div>
             <button type="submit" id="submitBtn" class="add-btn" style="width: 100%; margin: 0;">შესვლა</button>
         </form>
-
-        <p style="margin-top: 25px; font-size: 14px; color: #64748b;">
+        <p style="margin-top: 20px; font-size: 14px; color: #64748b;">
             <span id="toggleText">არ გაქვს ანგარიში?</span> 
-            <a href="#" id="toggleAuth" style="color: #e11d48; font-weight: 700; text-decoration: none; margin-left: 5px;">დარეგისტრირდი</a>
+            <a href="#" id="toggleAuth" style="color: #e11d48; font-weight: 700; text-decoration: none;">დარეგისტრირდი</a>
         </p>
-        <button onclick="location.href='index.html'" style="margin-top: 15px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 13px;">დაბრუნება მთავარზე</button>
     </div>
 
     <script>
-        const authForm = document.getElementById('authForm');
-        const authTitle = document.getElementById('authTitle');
-        const toggleAuth = document.getElementById('toggleAuth');
-        const usernameInput = document.getElementById('username');
-        const submitBtn = document.getElementById('submitBtn');
-        const errorMsg = document.getElementById('errorMessage');
-        const toggleText = document.getElementById('toggleText');
-        
+        const authForm = document.getElementById('authForm'), authTitle = document.getElementById('authTitle'),
+              toggleAuth = document.getElementById('toggleAuth'), usernameInput = document.getElementById('username'),
+              submitBtn = document.getElementById('submitBtn'), errorMsg = document.getElementById('errorMessage');
         let isLogin = true;
 
         toggleAuth.addEventListener('click', (e) => {
-            e.preventDefault();
-            isLogin = !isLogin;
-            errorMsg.style.display = 'none';
-            
+            e.preventDefault(); isLogin = !isLogin;
             authTitle.innerText = isLogin ? "შესვლა" : "რეგისტრაცია";
             submitBtn.innerText = isLogin ? "შესვლა" : "რეგისტრაცია";
             usernameInput.style.display = isLogin ? "none" : "block";
             usernameInput.required = !isLogin;
-            
-            toggleText.innerText = isLogin ? "არ გაქვს ანგარიში?" : "უკვე გაქვს ანგარიში?";
-            toggleAuth.innerText = isLogin ? "დარეგისტრირდი" : "გაიარე ავტორიზაცია";
+            document.getElementById('toggleText').innerText = isLogin ? "არ გაქვს ანგარიში?" : "უკვე გაქვს ანგარიში?";
         });
 
         authForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            
-            const email = document.getElementById('email').value.trim().toLowerCase();
-            const password = document.getElementById('password').value.trim();
-            const name = usernameInput.value.trim();
-            
-
+            const email = document.getElementById('email').value.trim().toLowerCase(),
+                  password = document.getElementById('password').value.trim(),
+                  name = usernameInput.value.trim();
             let users = JSON.parse(localStorage.getItem('registered_users') || '[]');
 
             if (isLogin) {
-                const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
-                
-                if (user) {
-                    localStorage.setItem('user', JSON.stringify({ email: user.email, name: user.name }));
-                    window.location.href = 'index.html';
-                } else {
-                    errorMsg.innerText = "ელ-ფოსტა ან პაროლი არასწორია!";
-                    errorMsg.style.display = 'block';
-                }
+                const user = users.find(u => u.email === email && u.password === password);
+                if (user) { localStorage.setItem('user', JSON.stringify(user)); location.href = 'index.html'; }
+                else { errorMsg.innerText = "შეცდომა!"; errorMsg.style.display = 'block'; }
             } else {
-                const userExists = users.some(u => u.email.toLowerCase() === email);
-                
-                if (userExists) {
-                    errorMsg.innerText = "ეს ელ-ფოსტა უკვე გამოყენებულია!";
-                    errorMsg.style.display = 'block';
-                } else {
-                    const newUser = { name, email, password };
-                    users.push(newUser);
+                if (users.some(u => u.email === email)) { errorMsg.innerText = "უკვე არსებობს!"; errorMsg.style.display = 'block'; }
+                else {
+                    users.push({ name, email, password });
                     localStorage.setItem('registered_users', JSON.stringify(users));
-                    
-                    localStorage.setItem('user', JSON.stringify({ email: newUser.email, name: newUser.name }));
-                    alert("რეგისტრაცია წარმატებით დასრულდა!");
-                    window.location.href = 'index.html';
+                    localStorage.setItem('user', JSON.stringify({ name, email }));
+                    location.href = 'index.html';
                 }
             }
         });
