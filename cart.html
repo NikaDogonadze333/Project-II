@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>კალათა - FashionHub</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo" onclick="location.href='index.html'">FASHION<span>HUB</span></div>
+    </header>
+
+    <div class="main-content" style="display:block; max-width:900px; margin:0 auto;">
+        <h2 style="margin-bottom:30px;">თქვენი კალათა</h2>
+        <div id="cartList"></div>
+        
+        <div id="cartFooter" style="background:#fff; padding:25px; border-radius:15px; margin-top:20px; display:none; justify-content:space-between; align-items:center;">
+            <h3>სულ გადასახდელი: <span id="finalPrice" style="color:#ff4757;">0</span> ₾</h3>
+            <button class="add-btn" style="width:200px;" onclick="alert('მადლობა შენაძენისთვის!')">ყიდვა</button>
+        </div>
+    </div>
+
+    <script>
+        function renderCart() {
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const list = document.getElementById('cartList');
+            const footer = document.getElementById('cartFooter');
+            let total = 0;
+
+            if(cart.length === 0) {
+                list.innerHTML = "<h3>კალათა ცარიელია 🛒</h3>";
+                footer.style.display = 'none';
+                return;
+            }
+
+            footer.style.display = 'flex';
+            list.innerHTML = cart.map((item, index) => {
+                total += item.price * item.qty;
+                return `
+                    <div class="cart-item" style="display:flex; align-items:center; gap:20px; background:#fff; padding:20px; border-radius:15px; margin-bottom:15px;">
+                        <img src="${item.img}" style="width:80px; height:80px; object-fit:contain;">
+                        <div style="flex:1;">
+                            <h4 style="font-size:16px;">${item.title}</h4>
+                            <p style="color:#ff4757; font-weight:bold;">${item.price} ₾</p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:15px; background:#f4f4f4; padding:5px 15px; border-radius:20px;">
+                            <button onclick="updateQty(${index}, -1)" style="border:none; cursor:pointer;">-</button>
+                            <span style="font-weight:bold;">${item.qty}</span>
+                            <button onclick="updateQty(${index}, 1)" style="border:none; cursor:pointer;">+</button>
+                        </div>
+                        <button onclick="removeItem(${index})" style="background:none; border:none; color:#888; cursor:pointer; font-size:18px;"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('finalPrice').innerText = total.toFixed(2);
+        }
+
+        function updateQty(index, change) {
+            let cart = JSON.parse(localStorage.getItem('cart'));
+            cart[index].qty += change;
+            if(cart[index].qty < 1) cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart'));
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        renderCart();
+    </script>
+</body>
+</html>

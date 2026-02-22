@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FashionHub - Premium Store</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo" onclick="location.href='index.html'">FASHION<span>HUB</span></div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="მოძებნე სამოსი..." oninput="searchProducts()">
+            <i class="fas fa-search"></i>
+        </div>
+        <div class="header-btns">
+            <div class="cart-btn" onclick="location.href='cart.html'">
+                <i class="fas fa-shopping-bag"></i>
+                <span id="cartCount">0</span>
+            </div>
+            <button class="auth-btn" id="userBtn" onclick="handleAuthClick()">
+                <i class="far fa-user"></i> <span id="userName">შესვლა</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="category-bar">
+        <button onclick="filterByGender('all')" class="cat-btn active">ყველა</button>
+        <button onclick="filterByGender('men')" class="cat-btn">მამაკაცი</button>
+        <button onclick="filterByGender('women')" class="cat-btn">ქალი</button>
+    </div>
+
+    <main class="main-content">
+        <aside class="filters-sidebar">
+            <h3>ფილტრაცია</h3>
+            <div class="f-group">
+                <label>მაქს. ფასი: <span id="priceLabel">1500</span>₾</label>
+                <input type="range" id="priceRange" min="0" max="1500" value="1500" oninput="filterByPrice(this.value)">
+            </div>
+            
+            <div class="f-group">
+                <label>მინ. რეიტინგი</label>
+                <div class="custom-select" id="ratingDropdown">
+                    <div class="select-trigger"><span>ყველა</span> <i class="fas fa-chevron-down"></i></div>
+                    <div class="options-container">
+                        <div class="option" data-value="0">ყველა</div>
+                        <div class="option" data-value="4">4+ ⭐</div>
+                        <div class="option" data-value="3">3+ ⭐</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <section class="products-container" id="productsGrid"></section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
